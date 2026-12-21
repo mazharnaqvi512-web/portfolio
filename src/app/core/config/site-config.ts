@@ -1,10 +1,10 @@
 /**
  * Public origin of the deployed site, no trailing slash. Drives canonical
- * URLs, og:url, the sitemap and robots.txt (scripts/generate-sitemap.mjs reads
- * BASE_URL from this file). Provisional until the real hosting URL or custom
- * domain exists: change this one line, rebuild, and everything follows.
+ * URLs, og:url, the sitemap and robots.txt (scripts/postbuild.mjs reads
+ * BASE_URL from this file). To move the site to another domain, change this
+ * one line and follow "Changing the domain" in DEPLOY.md.
  */
-const BASE_URL = 'https://syed-mazhar-hussain.netlify.app';
+const BASE_URL = 'https://syedmazhar.com';
 
 export const SITE_CONFIG = {
   baseUrl: BASE_URL,

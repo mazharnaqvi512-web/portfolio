@@ -1,5 +1,7 @@
 import { Component, ElementRef, afterNextRender, signal, viewChild } from '@angular/core';
 
+import { APP_CONFIG } from '../../../../core/config/app-config';
+
 interface Stat {
   readonly value: string;
   readonly label: string;
@@ -7,7 +9,7 @@ interface Stat {
 
 /** Verbatim from spec section 9 — deliberately non-numeric ("Enterprise"/"Angular"/"Remote"), not invented counts. */
 const STATS: readonly Stat[] = [
-  { value: '5+', label: 'Years Experience' },
+  { value: `${APP_CONFIG.yearsOfExperience}+`, label: 'Years Experience' },
   { value: 'Enterprise', label: 'Projects' },
   { value: 'Angular', label: 'Specialist' },
   { value: 'Remote', label: 'Ready' },

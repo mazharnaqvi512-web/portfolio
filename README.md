@@ -2,7 +2,7 @@
 
 Personal portfolio of a Senior Angular Developer: experience, projects, skills and services, built as a production-style Angular application rather than a template.
 
-**Live site:** https://syed-mazhar-hussain.netlify.app
+**Live site:** https://syedmazhar.com
 
 ## What's in it
 

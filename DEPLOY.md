@@ -27,24 +27,37 @@ then open http://localhost:4400.
 1. Go to https://app.netlify.com/drop and sign in (a free account is enough).
 2. Drag the **`dist/my-app-21/browser`** folder onto the page.
 3. Netlify gives the site a random address like `https://random-name-123.netlify.app`.
-4. In Site configuration, choose **Change site name** and set it to **`syed-mazhar-hussain`** so the address matches the one already configured in the code.
+4. In Site configuration, choose **Change site name** and set it to **`syed-mazhar-hussain`**. The site itself lives at **https://syedmazhar.com** (bought through Netlify, Netlify DNS, Let's Encrypt certificate); the `.netlify.app` address redirects there.
 
-`public/_redirects` and `public/_headers` are picked up automatically (they make `/github` work and add basic security headers).
+`public/_redirects` and `public/_headers` are picked up automatically (they send the old `.netlify.app` address to the domain, make `/github` work and add basic security headers).
 
-## 3. If the address is different from `syed-mazhar-hussain.netlify.app`
+## 3. The site's address
 
 Canonical links, share previews and the sitemap use one setting. Change this line in `src/app/core/config/site-config.ts`:
 
 ```ts
-const BASE_URL = 'https://syed-mazhar-hussain.netlify.app';
+const BASE_URL = 'https://syedmazhar.com';
 ```
 
-then run `npm run build` and upload the folder again. The same applies when you later attach a custom domain.
+then run `npm run build` and upload the folder again. For a move to another domain, follow the checklist below.
 
 ## 4. After it is live
 
+- Run the outside check: `npm run verify:site -- https://<your-address>`. It fetches every page in the sitemap and checks title, canonical, share-preview tags, structured data, the share image, the 404 page, security headers, the `/about` → `/about/` redirect and http → https. It exits 1 if anything fails. (`npm run test:scripts` tests the checker itself.)
 - Check the share preview by pasting the address into a LinkedIn post draft, and test it at https://www.opengraph.xyz.
 - Submit `https://<your-address>/sitemap.xml` in Google Search Console.
+
+## Changing the domain (checklist)
+
+1. Buy the domain and attach it in Netlify (Domain management → add domain), then make it the **primary** domain and wait for the HTTPS certificate. Making it primary does **not** redirect the old `.netlify.app` address (checked: it still answered 200), so `public/_redirects` has a `301!` rule for that; point its target at the new domain.
+2. Set `BASE_URL` in `src/app/core/config/site-config.ts` (section 3 above) and the redirect rule's target in `public/_redirects`.
+3. `npm run build`, check the zip contents, upload as usual.
+4. Run `npm run verify:site -- https://<new-domain> --old https://<previous-address>`. All checks must pass, including "the old address redirects".
+5. Update the "Live site" link in `README.md` and the examples in this file.
+6. If the backend is deployed, add the new origin to its `CORS_ALLOWED_ORIGINS` (keep the old one until step 4 passes). Without this the browser blocks every API call from the new address.
+7. Update the GitHub repository's Website field and the LinkedIn profile link, and add the new domain as a property in Google Search Console, then submit the sitemap.
+
+To test a build before uploading it, serve it locally and point the checker at it: `npm run verify:site -- http://localhost:4400 --canonical-base https://<new-domain>`.
 
 ## Updating content later
 

@@ -1,2 +1,7 @@
+# The old Netlify address sends visitors and search engines to the real domain. Netlify does not do
+# this on its own (it answered 200 there after syedmazhar.com was made the primary domain). Deploy
+# previews use other host names, so they are not affected.
+https://syed-mazhar-hussain.netlify.app/*  https://syedmazhar.com/:splat  301!
+
 # /github renders in the browser (it calls the live GitHub API), so it has no prerendered page.
 /github  /index.csr.html  200
