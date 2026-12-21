@@ -42,6 +42,8 @@ export interface Project {
   readonly problem?: string;
   readonly solution?: string;
   readonly keyFeatures?: readonly string[];
+  /** How it is built (framework version, notable APIs), as opposed to what it does (keyFeatures). */
+  readonly technicalHighlights?: readonly string[];
   /** Ordered layer labels for the generic architecture flow diagram, e.g. ['Frontend', 'State Management', 'Services', 'REST APIs', 'Backend', 'Database']. */
   readonly architecture?: readonly string[];
   readonly technicalChallenges?: readonly string[];

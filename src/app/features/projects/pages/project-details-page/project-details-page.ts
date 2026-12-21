@@ -261,6 +261,8 @@ export class ProjectDetailsPage {
     const sections: ListSection[] = [];
     if (project.keyFeatures?.length)
       sections.push({ title: 'Key Features', items: project.keyFeatures });
+    if (project.technicalHighlights?.length)
+      sections.push({ title: 'Technical Highlights', items: project.technicalHighlights });
     if (project.technicalChallenges?.length)
       sections.push({ title: 'Technical Challenges', items: project.technicalChallenges });
     if (project.performanceNotes?.length)
