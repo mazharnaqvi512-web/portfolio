@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { type Observable, of, throwError } from 'rxjs';
+import { type Observable, Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { ContactForm } from './contact-form';
@@ -48,15 +48,21 @@ describe('ContactForm', () => {
     fixture.detectChanges();
   }
 
-  function fillAndSubmitValidForm(): void {
+  /** Signal Forms submits asynchronously, so let its promise settle before looking at the page. */
+  async function submitForm(): Promise<void> {
+    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  }
+
+  async function fillAndSubmitValidForm(): Promise<void> {
     setInputValue(element, 'name', 'Jane Doe');
     setInputValue(element, 'email', 'jane@example.com');
     setInputValue(element, 'subject', 'Project inquiry');
     setInputValue(element, 'message', 'a'.repeat(30));
     fixture.detectChanges();
 
-    element.querySelector('form')!.dispatchEvent(new Event('submit'));
-    fixture.detectChanges();
+    await submitForm();
   }
 
   it('renders the empty form without a success message', async () => {
@@ -67,8 +73,7 @@ describe('ContactForm', () => {
 
   it('blocks submission and shows validation errors while required fields are empty', async () => {
     await create();
-    element.querySelector('form')!.dispatchEvent(new Event('submit'));
-    fixture.detectChanges();
+    await submitForm();
 
     expect(contactServiceSpy.submit).not.toHaveBeenCalled();
     expect(element.textContent).toContain('Please fix the highlighted fields');
@@ -81,15 +86,14 @@ describe('ContactForm', () => {
     element.querySelector<HTMLInputElement>('#email')!.dispatchEvent(new Event('blur'));
     fixture.detectChanges();
 
-    element.querySelector('form')!.dispatchEvent(new Event('submit'));
-    fixture.detectChanges();
+    await submitForm();
 
     expect(element.textContent).toContain('Please enter a valid email address.');
   });
 
   it('submits via ContactService and shows the mail-client success copy in mailto mode', async () => {
     await create({ usesApi: false });
-    fillAndSubmitValidForm();
+    await fillAndSubmitValidForm();
 
     expect(contactServiceSpy.submit).toHaveBeenCalledTimes(1);
     expect(element.textContent).toContain('Almost there');
@@ -98,7 +102,7 @@ describe('ContactForm', () => {
 
   it('shows the "received" success copy in API mode', async () => {
     await create({ usesApi: true });
-    fillAndSubmitValidForm();
+    await fillAndSubmitValidForm();
 
     expect(element.textContent).toContain('Thank you!');
     expect(element.textContent).toContain('your message has been received');
@@ -110,7 +114,7 @@ describe('ContactForm', () => {
     await create();
     expect(element.querySelector('#website')?.closest('[aria-hidden="true"]')).toBeTruthy();
 
-    fillAndSubmitValidForm();
+    await fillAndSubmitValidForm();
 
     const [submitted] = contactServiceSpy.submit.mock.calls[0] as unknown as [{ honeypot: string }];
     expect(submitted.honeypot).toBe('');
@@ -122,11 +126,57 @@ describe('ContactForm', () => {
       error: { errors: ['subject: Subject is required'] },
     });
     await create({ usesApi: true, submitResult: throwError(() => rejection) });
-    fillAndSubmitValidForm();
+    await fillAndSubmitValidForm();
 
     expect(element.querySelector('form')).toBeTruthy();
     expect(element.textContent).toContain('Subject is required');
     expect(element.textContent).not.toContain('your message has been received');
+  });
+
+  it('keeps a message that is too short from being sent', async () => {
+    await create();
+    setInputValue(element, 'name', 'Jane Doe');
+    setInputValue(element, 'email', 'jane@example.com');
+    setInputValue(element, 'subject', 'Project inquiry');
+    setInputValue(element, 'message', 'too short');
+    fixture.detectChanges();
+
+    await submitForm();
+
+    expect(contactServiceSpy.submit).not.toHaveBeenCalled();
+    expect(element.textContent).toContain('Message must be between 20 and 2000 characters.');
+  });
+
+  it('disables the send button and says it is sending while the request is in flight', async () => {
+    const pending = new Subject<void>();
+    await create({ usesApi: true, submitResult: pending });
+    await fillAndSubmitValidForm();
+
+    const button = element.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.textContent).toContain('Sending');
+
+    pending.next();
+    pending.complete();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+
+    expect(element.textContent).toContain('Thank you!');
+  });
+
+  it('sends the values the visitor typed', async () => {
+    await create();
+    await fillAndSubmitValidForm();
+
+    expect(contactServiceSpy.submit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Jane Doe',
+        email: 'jane@example.com',
+        subject: 'Project inquiry',
+        message: 'a'.repeat(30),
+      }),
+    );
   });
 
   it('shows a connectivity message and offers the mail-client fallback when the server is unreachable', async () => {
@@ -134,7 +184,7 @@ describe('ContactForm', () => {
       usesApi: true,
       submitResult: throwError(() => new HttpErrorResponse({ status: 0 })),
     });
-    fillAndSubmitValidForm();
+    await fillAndSubmitValidForm();
 
     expect(element.textContent).toContain("Couldn't reach the server");
 

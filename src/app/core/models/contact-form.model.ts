@@ -11,4 +11,5 @@ export interface ContactFormValue {
   readonly honeypot?: string;
 }
 
-export type ContactFormState = 'idle' | 'submitting' | 'success' | 'error';
+/** Whether a send is in progress comes from the form itself (contactForm().submitting()). */
+export type ContactFormState = 'idle' | 'success' | 'error';

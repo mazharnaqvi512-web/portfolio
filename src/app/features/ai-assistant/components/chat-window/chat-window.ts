@@ -1,4 +1,4 @@
-import { Component, ElementRef, afterRenderEffect, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { AiAssistantService } from '../../services/ai-assistant.service';
@@ -70,7 +70,8 @@ import { TypingIndicator } from '../typing-indicator/typing-indicator';
       <form (ngSubmit)="submit()" class="flex items-center gap-2 border-t border-border p-3">
         <input
           type="text"
-          [(ngModel)]="draft"
+          [ngModel]="draft()"
+          (ngModelChange)="draft.set($event)"
           name="message"
           placeholder="Ask a question..."
           aria-label="Message"
@@ -80,7 +81,7 @@ import { TypingIndicator } from '../typing-indicator/typing-indicator';
         />
         <button
           type="submit"
-          [disabled]="aiAssistantService.isLoading() || !draft.trim()"
+          [disabled]="aiAssistantService.isLoading() || !draft().trim()"
           aria-label="Send message"
           class="flex size-9 shrink-0 items-center justify-center rounded-pill bg-accent text-on-accent disabled:opacity-50"
         >
@@ -92,7 +93,7 @@ import { TypingIndicator } from '../typing-indicator/typing-indicator';
 })
 export class ChatWindow {
   protected readonly aiAssistantService = inject(AiAssistantService);
-  protected draft = '';
+  protected readonly draft = signal('');
 
   private readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
 
@@ -112,10 +113,11 @@ export class ChatWindow {
   }
 
   protected submit(): void {
-    if (!this.draft.trim()) {
+    const text = this.draft().trim();
+    if (!text) {
       return;
     }
-    this.aiAssistantService.sendMessage(this.draft);
-    this.draft = '';
+    this.aiAssistantService.sendMessage(text);
+    this.draft.set('');
   }
 }

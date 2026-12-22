@@ -1,7 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ButtonDirective } from 'primeng/button';
-
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { SectionHeader } from '../../../../shared/components/section-header/section-header';
 import { APP_CONFIG } from '../../../../core/config/app-config';
@@ -9,6 +7,7 @@ import { RESUME_CONFIG } from '../../../../core/config/resume-config';
 import { EDUCATION } from '../../../../core/config/education-config';
 import { TECHNOLOGIES } from '../../../../core/config/technologies-config';
 import { AnalyticsService } from '../../../../core/services/analytics.service';
+import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { ExperienceTimeline } from '../../../experience/components/experience-timeline/experience-timeline';
 import { ExperienceService } from '../../../experience/services/experience.service';
 import { ProjectCard } from '../../../projects/components/project-card/project-card';
@@ -36,13 +35,13 @@ const MAX_RESUME_PROJECTS = 3;
 
         @if (pdfUrl) {
           <a
-            pButton
+            appButton
             [href]="pdfUrl"
             target="_blank"
             rel="noopener noreferrer"
-            icon="pi pi-download"
             (click)="analyticsService.trackResumeDownload()"
           >
+            <i class="pi pi-download" aria-hidden="true"></i>
             Download PDF
           </a>
         }

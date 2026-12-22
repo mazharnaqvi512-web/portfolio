@@ -1,32 +1,35 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ButtonDirective } from 'primeng/button';
+import {
+  FormField,
+  FormRoot,
+  email,
+  form,
+  maxLength,
+  minLength,
+  required,
+} from '@angular/forms/signals';
+import { firstValueFrom } from 'rxjs';
 
 import { SERVICES } from '../../../../core/config/services-config';
-import type { ContactFormState } from '../../../../core/models/contact-form.model';
+import type {
+  ContactFormState,
+  ContactFormValue,
+} from '../../../../core/models/contact-form.model';
 import { AnalyticsService } from '../../../../core/services/analytics.service';
+import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { describeContactError } from '../../services/contact-error.util';
 import { ContactService } from '../../services/contact.service';
 
 const MESSAGE_MIN_LENGTH = 20;
 const MESSAGE_MAX_LENGTH = 2000;
 
-interface ContactFormControls {
-  name: FormControl<string>;
-  email: FormControl<string>;
-  company: FormControl<string>;
-  subject: FormControl<string>;
-  message: FormControl<string>;
-  projectType: FormControl<string>;
-  budget: FormControl<string>;
-  timeline: FormControl<string>;
-  honeypot: FormControl<string>;
-}
+/** Every field is required to exist here (the honeypot included), unlike in ContactFormValue. */
+type ContactFormModel = Required<ContactFormValue>;
 
 @Component({
   selector: 'app-contact-form',
-  imports: [ReactiveFormsModule, ButtonDirective],
+  imports: [FormRoot, FormField, ButtonDirective],
   template: `
     @if (state() === 'success') {
       <div class="rounded-card border border-border bg-surface p-8 text-center">
@@ -51,20 +54,14 @@ interface ContactFormControls {
         </button>
       </div>
     } @else {
-      <form
-        [formGroup]="form"
-        (ngSubmit)="onSubmit()"
-        (focusin)="trackStart()"
-        novalidate
-        class="flex flex-col gap-5"
-      >
+      <form [formRoot]="contactForm" (focusin)="trackStart()" class="flex flex-col gap-5">
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label for="name" class="text-small font-medium text-text-primary">Name *</label>
             <input
               id="name"
               type="text"
-              formControlName="name"
+              [formField]="contactForm.name"
               class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-small text-text-primary focus:border-accent focus:outline-none"
             />
             @if (isInvalid('name')) {
@@ -77,7 +74,7 @@ interface ContactFormControls {
             <input
               id="email"
               type="email"
-              formControlName="email"
+              [formField]="contactForm.email"
               class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-small text-text-primary focus:border-accent focus:outline-none"
             />
             @if (isInvalid('email')) {
@@ -91,7 +88,7 @@ interface ContactFormControls {
           <input
             id="company"
             type="text"
-            formControlName="company"
+            [formField]="contactForm.company"
             class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-small text-text-primary focus:border-accent focus:outline-none"
           />
         </div>
@@ -101,7 +98,7 @@ interface ContactFormControls {
           <input
             id="subject"
             type="text"
-            formControlName="subject"
+            [formField]="contactForm.subject"
             class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-small text-text-primary focus:border-accent focus:outline-none"
           />
           @if (isInvalid('subject')) {
@@ -117,7 +114,7 @@ interface ContactFormControls {
             <input
               id="projectType"
               type="text"
-              formControlName="projectType"
+              [formField]="contactForm.projectType"
               class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-small text-text-primary focus:border-accent focus:outline-none"
             />
           </div>
@@ -126,7 +123,7 @@ interface ContactFormControls {
             <input
               id="budget"
               type="text"
-              formControlName="budget"
+              [formField]="contactForm.budget"
               class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-small text-text-primary focus:border-accent focus:outline-none"
             />
           </div>
@@ -135,7 +132,7 @@ interface ContactFormControls {
             <input
               id="timeline"
               type="text"
-              formControlName="timeline"
+              [formField]="contactForm.timeline"
               class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-small text-text-primary focus:border-accent focus:outline-none"
             />
           </div>
@@ -145,7 +142,7 @@ interface ContactFormControls {
           <label for="message" class="text-small font-medium text-text-primary">Message *</label>
           <textarea
             id="message"
-            formControlName="message"
+            [formField]="contactForm.message"
             rows="5"
             class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-small text-text-primary focus:border-accent focus:outline-none"
           ></textarea>
@@ -161,7 +158,7 @@ interface ContactFormControls {
           <input
             id="website"
             type="text"
-            formControlName="honeypot"
+            [formField]="contactForm.honeypot"
             tabindex="-1"
             autocomplete="off"
           />
@@ -184,8 +181,19 @@ interface ContactFormControls {
           </div>
         }
 
-        <button pButton type="submit" [loading]="state() === 'submitting'" class="self-start">
-          Send Message
+        <button
+          appButton
+          type="submit"
+          class="self-start"
+          [disabled]="contactForm().submitting()"
+          [attr.aria-busy]="contactForm().submitting()"
+        >
+          @if (contactForm().submitting()) {
+            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+            Sending…
+          } @else {
+            Send Message
+          }
         </button>
       </form>
     }
@@ -204,57 +212,62 @@ export class ContactForm {
   protected readonly submitError = signal<string | null>(null);
   protected readonly usesApi = this.contactService.usesApi;
 
-  protected readonly form = new FormGroup<ContactFormControls>({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    company: new FormControl('', { nonNullable: true }),
-    subject: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    message: new FormControl('', {
-      nonNullable: true,
-      validators: [
-        Validators.required,
-        Validators.minLength(MESSAGE_MIN_LENGTH),
-        Validators.maxLength(MESSAGE_MAX_LENGTH),
-      ],
-    }),
-    projectType: new FormControl(this.resolveProjectTypeFromQuery(), { nonNullable: true }),
-    budget: new FormControl('', { nonNullable: true }),
-    timeline: new FormControl('', { nonNullable: true }),
-    honeypot: new FormControl('', { nonNullable: true }),
+  /** The form's data. Signal Forms reads and writes it directly; there is no separate copy. */
+  private readonly model = signal<ContactFormModel>({
+    name: '',
+    email: '',
+    company: '',
+    subject: '',
+    message: '',
+    projectType: this.resolveProjectTypeFromQuery(),
+    budget: '',
+    timeline: '',
+    honeypot: '',
   });
 
-  protected isInvalid(controlName: keyof ContactFormControls): boolean {
-    const control = this.form.controls[controlName];
-    return control.invalid && (control.dirty || control.touched);
-  }
-
-  protected onSubmit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      this.state.set('error');
-      return;
-    }
-
-    this.submitError.set(null);
-    this.state.set('submitting');
-    this.contactService.submit(this.form.getRawValue()).subscribe({
-      next: () => {
-        this.analyticsService.trackContactSubmit();
-        this.state.set('success');
+  /**
+   * [formRoot] in the template calls submit() on this form when it is sent. submit() marks every
+   * field as touched (so all errors show) and then runs `action` only if the form is valid,
+   * otherwise `onInvalid`; while `action` runs, contactForm().submitting() is true.
+   */
+  protected readonly contactForm = form(
+    this.model,
+    (path) => {
+      required(path.name);
+      required(path.email);
+      email(path.email);
+      required(path.subject);
+      required(path.message);
+      minLength(path.message, MESSAGE_MIN_LENGTH);
+      maxLength(path.message, MESSAGE_MAX_LENGTH);
+    },
+    {
+      submission: {
+        action: async () => {
+          this.submitError.set(null);
+          try {
+            await firstValueFrom(this.contactService.submit(this.model()));
+            this.analyticsService.trackContactSubmit();
+            this.state.set('success');
+          } catch (error: unknown) {
+            this.submitError.set(describeContactError(error));
+            this.state.set('idle');
+          }
+          return undefined;
+        },
+        onInvalid: () => this.state.set('error'),
       },
-      error: (error: unknown) => {
-        this.submitError.set(describeContactError(error));
-        this.state.set('idle');
-      },
-    });
+    },
+  );
+
+  protected isInvalid(fieldName: keyof ContactFormModel): boolean {
+    const field = this.contactForm[fieldName]();
+    return field.invalid() && (field.dirty() || field.touched());
   }
 
   protected sendViaEmailInstead(): void {
     this.submitError.set(null);
-    this.contactService.openMailClient(this.form.getRawValue());
+    this.contactService.openMailClient(this.model());
   }
 
   protected trackStart(): void {

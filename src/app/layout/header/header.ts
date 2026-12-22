@@ -1,28 +1,18 @@
 import { Component, DestroyRef, afterNextRender, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { ButtonDirective } from 'primeng/button';
-import { SelectButton } from 'primeng/selectbutton';
 
 import { APP_CONFIG } from '../../core/config/app-config';
 import { NAVIGATION_ITEMS } from '../../core/config/navigation-config';
 import { SOCIAL_LINKS } from '../../core/config/social-config';
 import type { SocialLink } from '../../core/models/social-link.model';
 import { AnalyticsService } from '../../core/services/analytics.service';
-import { ThemeService } from '../../core/theme/theme';
+import { ThemeSwitch } from '../../shared/components/theme-switch/theme-switch';
+import { ButtonDirective } from '../../shared/directives/button.directive';
 import { MobileNavigation } from '../mobile-navigation/mobile-navigation';
-import { THEME_OPTIONS } from '../theme-options';
 
 @Component({
   selector: 'app-header',
-  imports: [
-    RouterLink,
-    RouterLinkActive,
-    FormsModule,
-    ButtonDirective,
-    SelectButton,
-    MobileNavigation,
-  ],
+  imports: [RouterLink, RouterLinkActive, ButtonDirective, ThemeSwitch, MobileNavigation],
   template: `
     <header
       class="sticky top-0 z-[var(--z-index-sticky)] border-b transition-colors duration-[var(--transition-normal)]"
@@ -68,17 +58,10 @@ import { THEME_OPTIONS } from '../theme-options';
             }
           }
 
-          <p-selectbutton
-            [options]="themeOptions"
-            optionLabel="label"
-            optionValue="value"
-            [ngModel]="preference()"
-            (ngModelChange)="themeService.setPreference($event)"
-            aria-label="Theme"
-          />
+          <app-theme-switch name="theme-header" />
 
           <a
-            pButton
+            appButton
             routerLink="/contact"
             size="small"
             (click)="analyticsService.trackEvent('hire_me_clicked')"
@@ -92,7 +75,7 @@ import { THEME_OPTIONS } from '../theme-options';
           aria-label="Open menu"
           (click)="mobileNavOpen.set(true)"
         >
-          <i class="pi pi-bars"></i>
+          <i class="pi pi-bars" aria-hidden="true"></i>
         </button>
       </div>
     </header>
@@ -103,7 +86,6 @@ import { THEME_OPTIONS } from '../theme-options';
   `,
 })
 export class Header {
-  protected readonly themeService = inject(ThemeService);
   protected readonly analyticsService = inject(AnalyticsService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -113,8 +95,6 @@ export class Header {
     .join('');
   protected readonly navItems = NAVIGATION_ITEMS.filter((item) => item.visible);
   protected readonly socialLinks = SOCIAL_LINKS;
-  protected readonly themeOptions = [...THEME_OPTIONS];
-  protected readonly preference = this.themeService.preference;
 
   protected readonly scrolled = signal(false);
   protected readonly mobileNavOpen = signal(false);

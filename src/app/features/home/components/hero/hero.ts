@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ButtonDirective } from 'primeng/button';
-
 import { APP_CONFIG } from '../../../../core/config/app-config';
 import { SOCIAL_LINKS } from '../../../../core/config/social-config';
+import { ButtonDirective } from '../../../../shared/directives/button.directive';
 
 /**
  * No professional photo is available yet — per spec section 8, this uses a
@@ -33,13 +32,13 @@ import { SOCIAL_LINKS } from '../../../../core/config/social-config';
         <p class="max-w-2xl text-body-lg text-text-secondary">{{ tagline }}</p>
 
         <div class="mt-2 flex flex-wrap items-center justify-center gap-4">
-          <a pButton routerLink="/contact">Let's Work Together</a>
-          <a pButton routerLink="/projects" outlined="true">View My Work</a>
+          <a appButton routerLink="/contact">Let's Work Together</a>
+          <a appButton variant="outlined" routerLink="/projects">View My Work</a>
           <a
             routerLink="/resume"
             class="inline-flex items-center gap-2 text-small font-medium text-text-secondary hover:text-text-primary"
           >
-            <i class="pi pi-file"></i>
+            <i class="pi pi-file" aria-hidden="true"></i>
             View Resume
           </a>
         </div>

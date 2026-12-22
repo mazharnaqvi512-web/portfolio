@@ -75,6 +75,8 @@ Everything on the site comes from a few files; edit one, rebuild, upload again:
 
 `npm test` includes a launch-readiness check that fails if a placeholder (`TODO_...`) or an overstated years-of-experience value gets in.
 
+**Icons.** The site ships only the PrimeIcons it uses (`src/styles/icons.css`, generated). After adding a new `pi pi-...` icon anywhere, run `npm run icons`; `npm run test:scripts` fails while the file is out of date.
+
 ## Switched off for launch
 
 - **AI assistant**: it answers from canned text, not a real model, so it is off (`aiAssistant: false`).

@@ -2,8 +2,6 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { PrimeTemplate } from 'primeng/api';
-import { GalleriaModule } from 'primeng/galleria';
 
 import type { BlogPost } from '../../../../core/models/blog-post.model';
 import type { CaseStudy } from '../../../../core/models/case-study.model';
@@ -28,7 +26,7 @@ interface ListSection {
 
 @Component({
   selector: 'app-project-details-page',
-  imports: [RouterLink, GalleriaModule, PrimeTemplate],
+  imports: [RouterLink],
   template: `
     @if (project(); as project) {
       <article class="mx-auto max-w-content px-4 py-16 md:px-6 lg:px-8">
@@ -118,28 +116,23 @@ interface ListSection {
         @if (screenshots().length) {
           <div class="mx-auto mt-16 max-w-2xl">
             <h2 class="text-h4 font-semibold text-text-primary">Screenshots</h2>
-            <p-galleria
-              class="mt-4 block"
-              [value]="screenshots()"
-              [showThumbnails]="true"
-              [showIndicators]="true"
-            >
-              <ng-template pTemplate="item" let-screenshot>
-                <img [src]="screenshot.url" [alt]="screenshot.alt" class="w-full rounded-md" />
-              </ng-template>
-              <ng-template pTemplate="thumbnail" let-screenshot>
-                <img
-                  [src]="screenshot.url"
-                  [alt]="screenshot.alt"
-                  class="h-16 w-24 rounded-sm object-cover"
-                />
-              </ng-template>
-              <ng-template pTemplate="caption" let-screenshot>
-                @if (screenshot.caption) {
-                  <p class="text-small text-white">{{ screenshot.caption }}</p>
-                }
-              </ng-template>
-            </p-galleria>
+            <div class="mt-4 flex flex-col gap-8">
+              @for (screenshot of screenshots(); track screenshot.url) {
+                <figure>
+                  <img
+                    [src]="screenshot.url"
+                    [alt]="screenshot.alt"
+                    loading="lazy"
+                    class="w-full rounded-md border border-border"
+                  />
+                  @if (screenshot.caption) {
+                    <figcaption class="mt-2 text-small text-text-secondary">
+                      {{ screenshot.caption }}
+                    </figcaption>
+                  }
+                </figure>
+              }
+            </div>
           </div>
         }
 
