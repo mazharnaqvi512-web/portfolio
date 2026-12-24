@@ -7,7 +7,7 @@ import { MockAiProvider } from './mock-ai-provider';
 
 /**
  * The real assistant when a backend is configured, otherwise the canned-answer mock (which is
- * for development without a backend). Used as the factory for AI_PROVIDER in app.config.ts.
+ * for development without a backend). AiAssistantService falls back to it when AI_PROVIDER is not provided.
  */
 export function selectAiProvider(): AiProvider {
   return inject(API_BASE_URL) ? inject(ApiAiProvider) : inject(MockAiProvider);

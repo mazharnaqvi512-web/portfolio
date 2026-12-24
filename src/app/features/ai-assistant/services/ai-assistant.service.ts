@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { AI_PROVIDER, AiProviderError } from '../../../core/models/ai-provider.model';
 import type { ChatMessage } from '../../../core/models/chat-message.model';
 import { AnalyticsService } from '../../../core/services/analytics.service';
+import { selectAiProvider } from '../providers/select-ai-provider';
 
 const GENERIC_ERROR = 'Something went wrong. Please try again.';
 
@@ -19,7 +20,12 @@ function createMessageId(): string {
  */
 @Injectable({ providedIn: 'root' })
 export class AiAssistantService {
-  private readonly provider = inject(AI_PROVIDER);
+  /**
+   * AI_PROVIDER when something provides it (tests do), otherwise the default choice. Not
+   * registered in app.config.ts, so the providers and their canned answers load with the
+   * assistant's lazy chunk instead of on every page.
+   */
+  private readonly provider = inject(AI_PROVIDER, { optional: true }) ?? selectAiProvider();
   private readonly analyticsService = inject(AnalyticsService);
 
   private readonly _messages = signal<ChatMessage[]>([]);

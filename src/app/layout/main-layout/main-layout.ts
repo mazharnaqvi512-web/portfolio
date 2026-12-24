@@ -6,11 +6,7 @@ import { AiAssistantLauncher } from '../../features/ai-assistant/components/ai-a
 import { Footer } from '../footer/footer';
 import { Header } from '../header/header';
 
-/**
- * No <p-toast/> host yet — nothing triggers one until the Contact form /
- * error-state phases exist. Add it then, not preemptively (spec section 73:
- * don't load features the current page can't use yet).
- */
+/** Header, page, footer, and the AI assistant when its feature flag is on. */
 @Component({
   selector: 'app-main-layout',
   imports: [RouterOutlet, Header, Footer, AiAssistantLauncher],
@@ -20,10 +16,17 @@ import { Header } from '../header/header';
       <main class="flex-1">
         <router-outlet />
       </main>
-      <app-footer />
+      <!-- Prerendered, but hydrated only when scrolled into view (incremental hydration). -->
+      @defer (on immediate; hydrate on viewport) {
+        <app-footer />
+      }
     </div>
     @if (aiAssistantEnabled) {
-      <app-ai-assistant-launcher />
+      <!-- Deferred so the assistant's code is its own chunk: never fetched while the feature is
+           switched off, and fetched after the page is idle when it is on. -->
+      @defer (on idle) {
+        <app-ai-assistant-launcher />
+      }
     }
   `,
 })

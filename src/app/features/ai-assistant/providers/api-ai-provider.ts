@@ -29,7 +29,7 @@ interface ChatReply {
  * silent fallback to the mock when the call fails: canned answers would pass for the real
  * assistant, so the visitor is told it is unavailable instead.
  */
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ApiAiProvider implements AiProvider {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = inject(API_BASE_URL);

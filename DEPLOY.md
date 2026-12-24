@@ -75,7 +75,7 @@ Everything on the site comes from a few files; edit one, rebuild, upload again:
 
 `npm test` includes a launch-readiness check that fails if a placeholder (`TODO_...`) or an overstated years-of-experience value gets in.
 
-**Icons.** The site ships only the PrimeIcons it uses (`src/styles/icons.css`, generated). After adding a new `pi pi-...` icon anywhere, run `npm run icons`; `npm run test:scripts` fails while the file is out of date.
+**Fonts and icons.** The site serves its own cut-down copies of Inter and PrimeIcons (`src/styles/fonts/`, plus `src/styles/fonts.css`, all generated). After adding a new `pi pi-...` icon or a new non-ASCII character such as an accented letter, run `npm run fonts`; `npm run test:scripts` fails while they are out of date.
 
 ## Switched off for launch
 

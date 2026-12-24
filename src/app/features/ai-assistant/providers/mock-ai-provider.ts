@@ -8,7 +8,7 @@ import { matchResponse } from '../data/mock-responses';
 
 const MOCK_RESPONSE_DELAY_MS = 700;
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class MockAiProvider implements AiProvider {
   private readonly projectsService = inject(ProjectsService);
   private readonly experienceService = inject(ExperienceService);

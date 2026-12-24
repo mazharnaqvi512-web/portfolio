@@ -15,7 +15,7 @@ Personal portfolio of a Senior Angular Developer: experience, projects, skills a
 
 ## Tech
 
-Angular 22 (standalone components, signals, zoneless change detection with OnPush by default, Signal Forms, `httpResource`, lazy-loaded routes, SSR prerendering) · TypeScript 6 · Tailwind CSS 4 with its own small components (no UI library) · RxJS · Vitest · ESLint + Prettier + Husky.
+Angular 22 (standalone components, signals, zoneless change detection with OnPush by default, Signal Forms, `httpResource`, lazy-loaded routes, SSR prerendering with incremental hydration) · TypeScript 6 · Tailwind CSS 4 with its own small components (no UI library) · RxJS · Vitest · ESLint + Prettier + Husky.
 
 ## Architecture notes
 
