@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { API_BASE_URL } from '../../../core/config/api-config';
+import { CONTENT_API_BASE_URL } from '../../../core/config/api-config';
 import type { Experience } from '../../../core/models/experience.model';
 import { EXPERIENCES } from '../data/experience.data';
 import { ExperienceService } from './experience.service';
@@ -48,7 +48,7 @@ describe('ExperienceService (API mode — backend configured)', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: API_BASE_URL, useValue: 'http://api.test' },
+        { provide: CONTENT_API_BASE_URL, useValue: 'http://api.test' },
       ],
     });
     service = TestBed.inject(ExperienceService);

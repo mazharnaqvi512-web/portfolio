@@ -4,7 +4,7 @@ import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { environment } from '../../../../environments/environment';
-import { API_BASE_URL } from '../../../core/config/api-config';
+import { CONTENT_API_BASE_URL } from '../../../core/config/api-config';
 import type { BlogPost } from '../../../core/models/blog-post.model';
 import { BlogService } from './blog.service';
 
@@ -57,7 +57,7 @@ describe('BlogService (API mode — backend configured)', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: API_BASE_URL, useValue: 'http://api.test' },
+        { provide: CONTENT_API_BASE_URL, useValue: 'http://api.test' },
       ],
     });
     service = TestBed.inject(BlogService);

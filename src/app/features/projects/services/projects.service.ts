@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Injectable, computed, inject } from '@angular/core';
 
-import { API_BASE_URL } from '../../../core/config/api-config';
+import { CONTENT_API_BASE_URL } from '../../../core/config/api-config';
 import type { ApiResponse } from '../../../core/models/api-response.model';
 import type { Project } from '../../../core/models/project.model';
 import { StaticContentRepository } from '../../../core/repositories/content-repository';
@@ -11,9 +11,10 @@ import { PROJECTS } from '../data/projects.data';
  * Demonstrates spec section 71's migration strategy end to end: Component
  * -> Feature Service -> [Static | API] Repository, with components staying
  * unchanged either way (they only ever read the `projects` signal). Static
- * by default — both environment files ship `apiBaseUrl: ''`. Point it at a
- * running portfolio-api instance (../../../../../portfolio-api) to switch
- * this service to live data with zero component changes.
+ * by default: CONTENT_API_BASE_URL stays empty unless the environment sets
+ * both `apiBaseUrl` and `contentFromApi`. Setting them points this service
+ * at a running portfolio-api instance (../../../../../portfolio-api) with
+ * zero component changes.
  *
  * `projects` must be read reactively (never captured as a one-time
  * snapshot) — that's what lets a page update once the API response
@@ -26,7 +27,7 @@ export class ProjectsService {
     (project) => project.slug,
   );
 
-  private readonly apiBaseUrl = inject(API_BASE_URL);
+  private readonly apiBaseUrl = inject(CONTENT_API_BASE_URL);
 
   private readonly apiResource = this.apiBaseUrl
     ? httpResource<ApiResponse<Project[]>>(() => `${this.apiBaseUrl}/api/projects`)

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { API_BASE_URL } from '../../../core/config/api-config';
+import { API_BASE_URL, CONTENT_API_BASE_URL } from '../../../core/config/api-config';
 import type { Project } from '../../../core/models/project.model';
 import { PROJECTS } from '../data/projects.data';
 import { ProjectsService } from './projects.service';
@@ -52,6 +52,25 @@ describe('ProjectsService (static mode — no backend configured)', () => {
   });
 });
 
+describe('ProjectsService (backend configured for the contact form and assistant only)', () => {
+  it('keeps serving the bundled data and sends no request when only apiBaseUrl is set', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: API_BASE_URL, useValue: 'http://api.test' },
+      ],
+    });
+    const service = TestBed.inject(ProjectsService);
+    const httpController = TestBed.inject(HttpTestingController);
+
+    expect(TestBed.inject(CONTENT_API_BASE_URL)).toBe('');
+    await settle();
+    expect(service.projects()).toEqual(PROJECTS);
+    httpController.verify();
+  });
+});
+
 describe('ProjectsService (API mode — backend configured)', () => {
   let service: ProjectsService;
   let httpController: HttpTestingController;
@@ -61,7 +80,7 @@ describe('ProjectsService (API mode — backend configured)', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: API_BASE_URL, useValue: 'http://api.test' },
+        { provide: CONTENT_API_BASE_URL, useValue: 'http://api.test' },
       ],
     });
     service = TestBed.inject(ProjectsService);

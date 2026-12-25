@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { API_BASE_URL } from '../../../core/config/api-config';
+import { CONTENT_API_BASE_URL } from '../../../core/config/api-config';
 import type { CaseStudy } from '../../../core/models/case-study.model';
 import { CaseStudiesService } from './case-studies.service';
 
@@ -52,7 +52,7 @@ describe('CaseStudiesService (API mode — backend configured)', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: API_BASE_URL, useValue: 'http://api.test' },
+        { provide: CONTENT_API_BASE_URL, useValue: 'http://api.test' },
       ],
     });
     service = TestBed.inject(CaseStudiesService);

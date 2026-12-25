@@ -22,7 +22,7 @@ Angular 22 (standalone components, signals, zoneless change detection with OnPus
 - `src/app/core` — config, models, services and utilities with no UI.
 - `src/app/features/*` — one folder per feature (projects, experience, blog, contact ...), each with its own pages, components, data and services.
 - `src/app/shared` and `src/app/layout` — reusable UI and the page shell.
-- Content flows **Component → feature service → repository**. The default repository reads the static data files; an API repository takes over when `apiBaseUrl` is set, and falls back to the static data if the API is unreachable. A companion Spring Boot API exists for that purpose but is not used by the live site yet.
+- Content flows **Component → feature service → repository**. The default repository reads the static data files; an API repository takes over only when both `apiBaseUrl` and `contentFromApi` are set, and falls back to the static data if the API is unreachable. `apiBaseUrl` alone switches just the contact form and the AI assistant to the companion Spring Boot API, so content stays prerendered and never waits on the backend.
 - Feature flags in `src/environments` switch features such as the blog on and off.
 
 ## Getting started

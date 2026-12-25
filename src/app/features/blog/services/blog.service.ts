@@ -2,7 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Injectable, computed, inject } from '@angular/core';
 
 import { environment } from '../../../../environments/environment';
-import { API_BASE_URL } from '../../../core/config/api-config';
+import { CONTENT_API_BASE_URL } from '../../../core/config/api-config';
 import type { ApiResponse } from '../../../core/models/api-response.model';
 import type { BlogPost } from '../../../core/models/blog-post.model';
 import { StaticContentRepository } from '../../../core/repositories/content-repository';
@@ -10,7 +10,7 @@ import { BLOG_POSTS } from '../data/blog-posts.data';
 
 /**
  * Same migration pattern as ProjectsService (spec section 71): static by
- * default, switching to portfolio-api's /api/blog when API_BASE_URL is set,
+ * default, switching to portfolio-api's /api/blog when CONTENT_API_BASE_URL is set,
  * with components unchanged either way. Components never import
  * blog-posts.data.ts directly.
  *
@@ -29,7 +29,7 @@ export class BlogService {
     BLOG_POSTS,
     (post) => post.slug,
   );
-  private readonly apiBaseUrl = inject(API_BASE_URL);
+  private readonly apiBaseUrl = inject(CONTENT_API_BASE_URL);
 
   private readonly apiResource = this.apiBaseUrl
     ? httpResource<ApiResponse<BlogPost[]>>(() => `${this.apiBaseUrl}/api/blog`)

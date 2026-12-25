@@ -8,12 +8,17 @@ import type { Environment } from '../app/core/models/environment.model';
  */
 export const environment: Environment = {
   production: true,
-  apiBaseUrl: '',
+  // portfolio-api on Railway. Called directly rather than through a Netlify proxy:
+  // behind a proxy the backend would see the proxy's address for every visitor, and
+  // its per-visitor rate limit would turn into one limit shared by everyone. Its CORS
+  // setting allows https://syedmazhar.com. Only the contact form (and the assistant,
+  // when switched on) use it; content stays bundled because contentFromApi is false.
+  apiBaseUrl: 'https://portfolio-api-production-39406ded.up.railway.app',
+  contentFromApi: false,
   githubUsername: '',
   featureFlags: {
-    // aiAssistant stays off for the public launch: without a backend it only has
-    // the mock provider (canned answers), and the real assistant needs the hosted
-    // backend plus an API key (apiBaseUrl set; see portfolio-api). blog is off
+    // aiAssistant stays off: the backend is hosted, but it has no Anthropic API key
+    // yet, so POST /api/ai/chat answers 503 (see portfolio-api). blog is off
     // until the first article exists (hides the nav link; the page would
     // otherwise be an empty state). testimonials/analytics/booking have no
     // feature behind them yet (or, for analytics, no provider chosen yet).

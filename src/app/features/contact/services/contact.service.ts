@@ -17,9 +17,9 @@ import type { ContactFormValue } from '../../../core/models/contact-form.model';
  *   rather than simulating a network call that goes nowhere.
  *
  * Don't point apiBaseUrl at a backend for real visitors until it actually
- * delivers messages somewhere a human reads — portfolio-api currently only
- * logs them server-side (spec section 46's database + email notification
- * don't exist yet).
+ * delivers messages somewhere a human reads. portfolio-api saves every
+ * message to its database, but nobody sees them there: it emails them to
+ * the owner only once its mail settings (CONTACT_NOTIFY_TO, MAIL_*) are set.
  */
 @Injectable({ providedIn: 'root' })
 export class ContactService {

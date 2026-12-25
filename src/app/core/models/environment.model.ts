@@ -9,6 +9,8 @@
 export interface Environment {
   readonly production: boolean;
   readonly apiBaseUrl: string;
+  /** Load projects, experience, case studies and blog posts from the backend too (see CONTENT_API_BASE_URL). */
+  readonly contentFromApi: boolean;
   readonly githubUsername: string;
   readonly featureFlags: {
     readonly aiAssistant: boolean;

@@ -10,7 +10,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     // Root-provided: GithubService and ProjectsService (optionally, when
-    // environment.apiBaseUrl is set) both need it, and ProjectsService is
+    // environment.contentFromApi is set) both need it, and ProjectsService is
     // reachable from the eager Home route via FeaturedProjects — route-
     // scoping it the way GithubService's route used to wouldn't work there.
     provideHttpClient(withFetch()),
