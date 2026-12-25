@@ -11,7 +11,7 @@ export const PROJECTS: readonly Project[] = [
     name: 'Meal Dynamics',
     slug: 'meal-dynamics',
     shortDescription:
-      'Enterprise-scale food service management platform. I lead its frontend development at Bajco Technologies.',
+      'Back-office platform for a restaurant business in the USA: repair and maintenance, expense reimbursement and accounts payable. I built its frontend from scratch and lead its development at Bajco Technologies.',
     category: 'enterprise-applications',
     technologyStack: [
       'Angular',
@@ -25,11 +25,29 @@ export const PROJECTS: readonly Project[] = [
     ],
     role: 'Senior Frontend Engineer (frontend lead)',
     projectType: 'Enterprise web platform',
-    businessDomain: 'Food Service Management',
+    businessDomain: 'Restaurant back-office operations (USA)',
     featured: true,
     filterTags: ['angular', 'enterprise'],
+    liveDemoUrl: 'https://app.mealdynamics.com/',
     overview:
-      'Meal Dynamics is an enterprise-scale food service management platform, now on Angular 22. I lead its frontend development, building reusable, modular components and custom directives, and integrating with RESTful APIs built on ASP.NET/.NET while working with backend developers, QA engineers, designers and business stakeholders.',
+      "Meal Dynamics is Bajco Technologies' own back-office platform, built for a restaurant business in the USA that runs many stores. I built its frontend from scratch in Angular 14 and have since upgraded it to Angular 22. I lead a frontend team of three: I write code myself, review the other developers' code and guide them on solutions, and we integrate with RESTful APIs built on ASP.NET/.NET.",
+    problem:
+      "The restaurant's stores kept track of repair and maintenance work, expenses and accounts payable in spreadsheets.",
+    solution:
+      'One web platform with three modules, Repair and Maintenance, Expense Reimbursement and Accounts Payable, that replaces the spreadsheets and connects to NetSuite and QuickBooks.',
+    keyFeatures: [
+      'Repair and Maintenance: repair and maintenance work for the stores.',
+      'Expense Reimbursement: store expenses.',
+      'Accounts Payable with invoice OCR: the user uploads an invoice, its data is read and the invoice form is filled in from it.',
+      'Dashboards with charts and filters.',
+      'Connects to NetSuite and QuickBooks.',
+    ],
+    architecture: [
+      'Angular 22: standalone components, signals, zoneless change detection',
+      'A lazy-loaded feature area for each module',
+      'Shared reusable components and custom directives',
+      'RESTful APIs (ASP.NET / .NET)',
+    ],
     technicalHighlights: [
       'Upgraded to Angular 22, the current major version.',
       'Standalone components instead of NgModules.',
@@ -39,6 +57,22 @@ export const PROJECTS: readonly Project[] = [
       'Signal Forms for forms built on signals.',
       'httpResource and resource() for signal-based data fetching.',
       'Vitest for unit tests.',
+    ],
+    technicalChallenges: [
+      'Dashboards with charts and filters: the most complex part of the frontend.',
+      'Invoice OCR in Accounts Payable, turning an uploaded invoice into a filled-in form. OCR was new to me.',
+      'Upgrading from Angular 14 to Angular 22. Most of the effort went into package and dependency conflicts along the way.',
+    ],
+    results: [
+      'Store repair and maintenance, expenses and accounts payable moved from spreadsheets into one platform.',
+      'Invoice data is filled in from the uploaded invoice instead of being typed by hand.',
+      'The app now runs on Angular 22, with lazy-loaded feature areas and the current Angular features.',
+      'Using Claude as a coding assistant made the work much faster. I review every change it makes and keep full knowledge of the code myself.',
+    ],
+    lessonsLearned: [
+      'How to take a large app through eight major Angular versions, from 14 to 22.',
+      'Implementing OCR, which I had not done before.',
+      "Putting Angular's newest features to use in a production app.",
     ],
   },
   {

@@ -53,7 +53,7 @@ interface ListSection {
                 target="_blank"
                 rel="noopener noreferrer"
                 class="text-accent hover:text-accent-hover"
-                >Live demo</a
+                >Live site</a
               >
             }
             @if (project.githubUrl) {

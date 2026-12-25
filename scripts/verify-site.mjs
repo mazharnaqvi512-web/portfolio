@@ -62,6 +62,12 @@ function parsePage(html) {
   };
 }
 
+/** True for a cache-control value that lets browsers keep a response for a day or more. */
+export function isLongTermCache(value) {
+  const maxAge = Number(/max-age=(\d+)/.exec(value)?.[1] ?? 0);
+  return /immutable/.test(value) || maxAge >= 86400;
+}
+
 /** @returns {Promise<{ok: boolean, name: string, detail: string}[]>} */
 export async function verifySite({ baseUrl, canonicalBase = baseUrl, oldBase }) {
   const base = new URL(baseUrl);
@@ -207,6 +213,28 @@ export async function verifySite({ baseUrl, canonicalBase = baseUrl, oldBase }) 
   const home = await get(at('/'));
   for (const header of SECURITY_HEADERS) {
     check(`security header ${header}`, home.headers?.get(header), 'missing on /');
+  }
+
+  // Pages must never be cached long-term (a visitor would keep an old version), while the build's
+  // hashed media files never change and should be (public/_headers).
+  const homeCache = home.headers?.get('cache-control') ?? '';
+  check(
+    'pages are not cached long-term',
+    !isLongTermCache(homeCache),
+    `/ sends cache-control "${homeCache}"`,
+  );
+  const homeHtml = home.status === 200 ? await home.text() : '';
+  const fontHref = /<link[^>]*rel="preload"[^>]*as="font"[^>]*href="([^"]+)"/.exec(homeHtml)?.[1];
+  if (fontHref) {
+    const font = await get(at(fontHref));
+    const fontCache = font.headers?.get('cache-control') ?? '';
+    check(
+      'hashed media files are cached long-term',
+      font.status === 200 && /immutable/.test(fontCache) && isLongTermCache(fontCache),
+      `${fontHref} sends cache-control "${fontCache}" (status ${font.status ?? font.failed})`,
+    );
+  } else {
+    check('the home page preloads its fonts', false, 'no <link rel="preload" as="font">');
   }
 
   const noSlash = await get(at('/about'));

@@ -54,7 +54,7 @@ import { AnalyticsService } from '../../../../core/services/analytics.service';
             rel="noopener noreferrer"
             class="text-text-secondary hover:text-text-primary"
           >
-            Live demo
+            Live site
           </a>
         }
         @if (project().githubUrl) {

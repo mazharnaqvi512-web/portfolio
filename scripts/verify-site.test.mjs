@@ -32,6 +32,7 @@ async function startSite(t, options = {}) {
       <meta property="og:image" content="${canon}/og.png">
       <meta name="twitter:card" content="summary_large_image">
       <link rel="canonical" href="${canon}${path}">
+      <link rel="preload" as="font" crossorigin="anonymous" href="/media/inter-ABC123.woff2">
       <script id="ld" type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite"}</script>
       </head><body><app-root>${title}</app-root></body></html>`;
 
@@ -44,7 +45,20 @@ async function startSite(t, options = {}) {
     } else if (req.url === '/robots.txt') {
       send(200, 'text/plain', `User-agent: *\nAllow: /\n\nSitemap: ${canon}/sitemap.xml\n`);
     } else if (req.url === '/') {
-      send(200, 'text/html', page('/', 'Home'));
+      send(
+        200,
+        'text/html',
+        page('/', 'Home'),
+        options.pagesCachedForAYear
+          ? { 'cache-control': 'public, max-age=31536000, immutable' }
+          : { 'cache-control': 'public, max-age=0, must-revalidate' },
+      );
+    } else if (req.url === '/media/inter-ABC123.woff2') {
+      send(200, 'font/woff2', 'font', {
+        'cache-control': options.mediaNotCached
+          ? 'public, max-age=0, must-revalidate'
+          : 'public, max-age=31536000, immutable',
+      });
     } else if (req.url === '/about/') {
       send(200, 'text/html', page('/about/', 'About'));
     } else if (req.url === '/about') {
@@ -134,6 +148,20 @@ test('missing security headers are reported one by one', async (t) => {
   for (const header of Object.keys(SECURITY_HEADERS)) {
     assert.ok(failed.includes(`security header ${header}`), `${header} not reported`);
   }
+});
+
+test('pages cached long-term are caught (visitors would keep an old version)', async (t) => {
+  const baseUrl = await startSite(t, { pagesCachedForAYear: true });
+
+  assert.deepEqual(failures(await verifySite({ baseUrl })), ['pages are not cached long-term']);
+});
+
+test('hashed media files without long-term caching are caught', async (t) => {
+  const baseUrl = await startSite(t, { mediaNotCached: true });
+
+  assert.deepEqual(failures(await verifySite({ baseUrl })), [
+    'hashed media files are cached long-term',
+  ]);
 });
 
 test('an og:title that differs from the title is caught', async (t) => {
